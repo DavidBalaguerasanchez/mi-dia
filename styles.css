@@ -1,0 +1,133 @@
+/* 1. Variables: colores y medidas de toda la app */
+:root {
+  --fondo: #0b0b0c;
+  --tarjeta: #19191b;
+  --borde: rgba(255, 255, 255, 0.08);
+  --texto: #f5f5f5;
+  --texto-suave: #a3a3a8;
+  --acento: #ff5a1f;
+  --si: #4ade80;
+  --no: #f87171;
+  --radio: 24px;
+  --fuente: "Inter", system-ui, sans-serif;
+  --fuente-cifras: "Doto", monospace;
+}
+
+/* 2. Base */
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente);
+}
+
+.pantalla {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(24px + env(safe-area-inset-top)) 16px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 3. Saludo */
+.fecha { color: var(--texto-suave); font-size: 14px; }
+.saludo h1 { font-size: 26px; font-weight: 600; margin: 4px 0 8px; }
+
+/* 4. Tarjetas y cifras */
+.tarjeta {
+  background: linear-gradient(160deg, #232326, var(--tarjeta));
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 18px;
+}
+
+.principal {
+  background:
+    radial-gradient(circle at 15% 120%, color-mix(in srgb, var(--acento) 40%, transparent), transparent 60%),
+    linear-gradient(160deg, #232326, var(--tarjeta));
+}
+
+.etiqueta { color: var(--texto-suave); font-size: 13px; }
+.nota { color: var(--texto-suave); font-size: 13px; margin-top: 12px; }
+
+.cifra {
+  font-family: var(--fuente-cifras);
+  font-weight: 800;
+  font-size: 40px;
+}
+.cifra.grande {
+  font-size: clamp(36px, 13vw, 56px);
+  margin: 8px 0 14px;
+}
+
+.barra {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.barra span { display: block; height: 100%; background: var(--texto); }
+
+/* 5. Pico y placa */
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.estado { font-size: 17px; font-weight: 600; margin-top: 8px; }
+.estado::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.si { color: var(--si); }
+.no { color: var(--no); }
+
+/* 6. Clima y aviso */
+.clima { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.consejo { font-size: 15px; text-align: right; max-width: 60%; }
+
+.aviso { display: flex; align-items: center; gap: 14px; }
+.aviso p { color: var(--texto-suave); font-size: 14px; }
+.aviso strong { color: var(--texto); }
+.punto { width: 10px; height: 10px; border-radius: 50%; background: var(--acento); flex-shrink: 0; }
+
+/* 7. Barra inferior flotante */
+.menu {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  background: rgba(30, 30, 33, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--borde);
+  border-radius: 99px;
+}
+.menu button {
+  width: 52px;
+  height: 52px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--texto-suave);
+  display: grid;
+  place-items: center;
+}
+.menu .activo { background: var(--texto); color: var(--fondo); }
+.menu .agregar { background: var(--acento); color: #fff; }
+.menu svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
