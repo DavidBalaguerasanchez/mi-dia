@@ -2,20 +2,71 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0c">
   <title>Mi Día</title>
-  <style>
-    body {
-      background: #0E0E10;
-      color: #F2F2F2;
-      font-family: system-ui, sans-serif;
-      margin: 0;
-      padding: 24px;
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@800&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <p>Sábado, 19 dic</p>
-  <h1>Buenas tardes, David</h1>
+  <main class="pantalla">
+
+    <header class="saludo">
+      <p class="fecha">Lunes, 21 de diciembre</p>
+      <h1>Buenos días, David</h1>
+    </header>
+
+    <section class="tarjeta principal">
+      <p class="etiqueta">Te queda para hoy</p>
+      <p class="cifra grande">$38.500</p>
+      <div class="barra"><span style="width: 62%"></span></div>
+      <p class="nota">Llevas $310.000 de $500.000 este mes</p>
+    </section>
+
+    <div class="fila">
+      <section class="tarjeta">
+        <p class="etiqueta">Pico y placa hoy</p>
+        <p class="estado si">Puedes salir</p>
+      </section>
+      <section class="tarjeta">
+        <p class="etiqueta">Mañana</p>
+        <p class="estado no">No puedes salir</p>
+      </section>
+    </div>
+
+    <section class="tarjeta clima">
+      <div>
+        <p class="etiqueta">Bogotá</p>
+        <p class="cifra">14°</p>
+      </div>
+      <p class="consejo">Lleva sombrilla: llueve desde las 3 p. m.</p>
+    </section>
+
+    <section class="tarjeta aviso">
+      <span class="punto"></span>
+      <p><strong>Pico y placa regional</strong><br>Domingo 27: placas pares entran de 12 m. a 4 p. m.</p>
+    </section>
+
+  </main>
+
+  <nav class="menu">
+    <button class="activo" aria-label="Hoy">
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    </button>
+    <button aria-label="Gastos">
+      <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    </button>
+    <button class="agregar" aria-label="Agregar gasto">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button aria-label="Resumen">
+      <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+    </button>
+    <button aria-label="Ajustes">
+      <svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+    </button>
+  </nav>
 </body>
 </html>
