@@ -9,64 +9,105 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@800&family=Inter:wght@400;600&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <main class="pantalla">
 
     <header class="saludo">
-      <p class="fecha">Lunes, 21 de diciembre</p>
-      <h1>Buenos días, David</h1>
+      <p class="fecha" id="fecha"></p>
+      <h1 id="saludo">Hola</h1>
     </header>
 
-    <section class="tarjeta principal">
-      <p class="etiqueta">Te queda para hoy</p>
-      <p class="cifra grande">$38.500</p>
-      <div class="barra"><span style="width: 62%"></span></div>
-      <p class="nota">Llevas $310.000 de $500.000 este mes</p>
-    </section>
-
-    <div class="fila">
-      <section class="tarjeta">
-        <p class="etiqueta">Pico y placa hoy</p>
-        <p class="estado si">Puedes salir</p>
+    <!-- HOY -->
+    <section class="vista" id="vista-hoy">
+      <section class="tarjeta principal">
+        <p class="etiqueta">Te queda para hoy</p>
+        <p class="cifra grande" id="queda-hoy">$0</p>
+        <div class="barra"><span id="barra-mes"></span></div>
+        <p class="nota" id="nota-mes"></p>
       </section>
-      <section class="tarjeta">
-        <p class="etiqueta">Mañana</p>
-        <p class="estado no">No puedes salir</p>
-      </section>
-    </div>
 
-    <section class="tarjeta clima">
-      <div>
-        <p class="etiqueta">Bogotá</p>
-        <p class="cifra">14°</p>
+      <div class="fila">
+        <section class="tarjeta">
+          <p class="etiqueta">Gastado hoy</p>
+          <p class="cifra" id="gastado-hoy">$0</p>
+        </section>
+        <section class="tarjeta">
+          <p class="etiqueta">Libre este mes</p>
+          <p class="cifra" id="libre-mes">$0</p>
+        </section>
       </div>
-      <p class="consejo">Lleva sombrilla: llueve desde las 3 p. m.</p>
+
+      <div class="titulo-seccion">
+        <h2>Últimos gastos</h2>
+        <button class="enlace" data-ir="gastos">Ver todos</button>
+      </div>
+      <ul class="lista" id="ultimos"></ul>
     </section>
 
-    <section class="tarjeta aviso">
-      <span class="punto"></span>
-      <p><strong>Pico y placa regional</strong><br>Domingo 27: placas pares entran de 12 m. a 4 p. m.</p>
+    <!-- GASTOS -->
+    <section class="vista" id="vista-gastos" hidden>
+      <section class="tarjeta">
+        <p class="etiqueta">Total del mes</p>
+        <p class="cifra" id="total-mes">$0</p>
+      </section>
+      <ul class="lista" id="lista-gastos"></ul>
+    </section>
+
+    <!-- RESUMEN -->
+    <section class="vista" id="vista-resumen" hidden>
+      <section class="tarjeta">
+        <p class="etiqueta">Gasto del mes por categoría</p>
+        <div class="barras" id="barras"></div>
+      </section>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="vista" id="vista-ajustes" hidden>
+      <form class="tarjeta formulario" id="form-ajustes">
+        <label for="presupuesto" class="etiqueta">Presupuesto mensual</label>
+        <input id="presupuesto" type="text" inputmode="numeric" placeholder="500.000">
+        <button type="submit" class="boton">Guardar</button>
+        <p class="nota" id="ajustes-ok"></p>
+      </form>
+      <section class="tarjeta formulario">
+        <p class="etiqueta">Copia de seguridad</p>
+        <button type="button" class="boton secundario" id="exportar">Descargar copia (JSON)</button>
+      </section>
     </section>
 
   </main>
 
   <nav class="menu">
-    <button class="activo" aria-label="Hoy">
+    <button data-ir="hoy" class="activo" aria-label="Hoy">
       <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
     </button>
-    <button aria-label="Gastos">
+    <button data-ir="gastos" aria-label="Gastos">
       <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
     </button>
-    <button class="agregar" aria-label="Agregar gasto">
+    <button id="btn-agregar" class="agregar" aria-label="Agregar gasto">
       <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
     </button>
-    <button aria-label="Resumen">
+    <button data-ir="resumen" aria-label="Resumen">
       <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
     </button>
-    <button aria-label="Ajustes">
+    <button data-ir="ajustes" aria-label="Ajustes">
       <svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
     </button>
   </nav>
+
+  <dialog class="hoja" id="hoja">
+    <form id="form-gasto">
+      <h2>Nuevo gasto</h2>
+      <input id="entrada" type="text" placeholder="almuerzo 18000" autocomplete="off" enterkeyhint="done">
+      <p class="etiqueta" id="previa">Escribe qué fue y cuánto costó</p>
+      <select id="categoria"></select>
+      <div class="acciones">
+        <button type="button" class="boton secundario" id="cancelar">Cancelar</button>
+        <button type="submit" class="boton">Guardar</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
