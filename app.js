@@ -8,11 +8,13 @@ const CATEGORIAS = {
   Ocio: ['cine', 'fiesta', 'salida', 'juego', 'concierto', 'netflix', 'spotify'],
   Compras: ['ropa', 'zapatos', 'regalo', 'tienda'],
   Estudio: ['universidad', 'libro', 'fotocopias', 'curso', 'impresion', 'impresión'],
+  Hogar: ['aseo', 'arreglo'],
 };
 const TITULOS = { gastos: 'Gastos', resumen: 'Resumen', ajustes: 'Ajustes' };
 
 let gastos = [];
 let presupuesto = 0;
+let editando = null;   // el gasto que se está editando; null si es uno nuevo
 
 // ---------- 2. Ayudantes ----------
 const $ = id => document.getElementById(id);
@@ -76,7 +78,9 @@ function filaGasto(g) {
   li.querySelector('.gasto-desc').textContent = capitalizar(g.descripcion);
   li.querySelector('.gasto-meta').textContent = `${g.categoria} · ${fechaCorta(g.fecha)}`;
   li.querySelector('.gasto-monto').textContent = pesos(g.monto);
-  li.querySelector('.borrar').addEventListener('click', async () => {
+  li.addEventListener('click', () => abrirHoja(g));
+  li.querySelector('.borrar').addEventListener('click', async e => {
+    e.stopPropagation();   // que el toque en la × no abra también la edición
     if (!confirm(`¿Borrar "${g.descripcion}" por ${pesos(g.monto)}?`)) return;
     await borrarGasto(g.id);
     await cargar();
@@ -137,7 +141,7 @@ function pintar() {
 
 async function cargar() {
   gastos = await listarGastos();
-  gastos.sort((a, b) => b.fecha.localeCompare(a.fecha) || b.creado - a.creado);
+  gastos.sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.creado || 0) - (a.creado || 0));
   presupuesto = (await leerAjuste('presupuesto')) || 0;
   $('presupuesto').value = presupuesto ? presupuesto.toLocaleString('es-CO') : '';
   pintar();
@@ -152,16 +156,25 @@ function mostrar(nombre) {
 }
 document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.ir)));
 
-// ---------- 7. Agregar gasto ----------
+// ---------- 7. Agregar y editar gasto ----------
 const hoja = $('hoja');
 $('categoria').append(...[...Object.keys(CATEGORIAS), 'Otros'].map(c => new Option(c, c)));
 
-$('btn-agregar').addEventListener('click', () => {
+function abrirHoja(gasto = null) {
+  editando = gasto;
   $('form-gasto').reset();
-  $('previa').textContent = 'Escribe qué fue y cuánto costó';
+  $('titulo-hoja').textContent = gasto ? 'Editar gasto' : 'Nuevo gasto';
+  $('entrada').value = gasto ? `${gasto.descripcion} ${gasto.monto}` : '';
+  $('categoria').value = gasto ? gasto.categoria : 'Otros';
+  $('fecha-gasto').value = gasto ? gasto.fecha : hoyISO();
+  $('previa').textContent = gasto
+    ? `${capitalizar(gasto.descripcion)} · ${pesos(gasto.monto)}`
+    : 'Escribe qué fue y cuánto costó';
   hoja.showModal();
-  $('entrada').focus();
-});
+  if (!gasto) $('entrada').focus();
+}
+
+$('btn-agregar').addEventListener('click', () => abrirHoja());
 $('cancelar').addEventListener('click', () => hoja.close());
 
 $('entrada').addEventListener('input', () => {
@@ -178,7 +191,9 @@ $('form-gasto').addEventListener('submit', async e => {
   e.preventDefault();
   const g = interpretar($('entrada').value);
   if (!g) { $('entrada').focus(); return; }
-  await guardarGasto({ ...g, categoria: $('categoria').value, fecha: hoyISO(), creado: Date.now() });
+  const datos = { ...g, categoria: $('categoria').value, fecha: $('fecha-gasto').value || hoyISO() };
+  // Si edito, conservo el id y la hora de creación; si es nuevo, le pongo la hora de ahora
+  await guardarGasto(editando ? { ...editando, ...datos } : { ...datos, creado: Date.now() });
   hoja.close();
   await cargar();
 });
@@ -200,6 +215,35 @@ $('exportar').addEventListener('click', () => {
   a.download = `mi-dia-${hoyISO()}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+$('importar').addEventListener('click', () => $('archivo-copia').click());
+
+$('archivo-copia').addEventListener('change', async () => {
+  const archivo = $('archivo-copia').files[0];
+  if (!archivo) return;
+  try {
+    const datos = JSON.parse(await archivo.text());
+    if (!Array.isArray(datos.gastos)) throw new Error('el archivo no tiene gastos');
+    const validos = datos.gastos.filter(g => typeof g.fecha === 'string' && Number.isFinite(g.monto));
+    // Huella de cada gasto para no cargar dos veces el mismo
+    const huella = g => `${g.fecha}|${g.creado}|${g.monto}|${g.descripcion}`;
+    const existentes = new Set(gastos.map(huella));
+    const nuevos = validos.filter(g => !existentes.has(huella(g)));
+    if (!nuevos.length) { $('copia-ok').textContent = 'No hay gastos nuevos en esa copia.'; return; }
+    if (!confirm(`Se agregarán ${nuevos.length} gastos nuevos. ¿Continuar?`)) return;
+    for (const g of nuevos) {
+      const { id, ...sinId } = g;   // sin id: la base de datos le pone uno nuevo
+      await guardarGasto(sinId);
+    }
+    if (datos.presupuesto && !presupuesto) await guardarAjuste('presupuesto', datos.presupuesto);
+    $('copia-ok').textContent = `Listo: ${nuevos.length} gastos cargados.`;
+    await cargar();
+  } catch (err) {
+    $('copia-ok').textContent = `No se pudo cargar la copia: ${err.message}`;
+  } finally {
+    $('archivo-copia').value = '';
+  }
 });
 
 // ---------- 9. Arranque ----------

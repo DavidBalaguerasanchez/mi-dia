@@ -163,3 +163,10 @@ input:focus, select:focus { outline: 2px solid var(--acento); outline-offset: 1p
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* 10. Editar gasto */
+.gasto { cursor: pointer; }
+.gasto:active { background: #222225; }
+.fila-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fila-campos input, .fila-campos select { font-size: 16px; }
+input[type="date"] { color-scheme: dark; }

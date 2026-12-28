@@ -71,9 +71,12 @@
         <button type="submit" class="boton">Guardar</button>
         <p class="nota" id="ajustes-ok"></p>
       </form>
-      <section class="tarjeta formulario">
+            <section class="tarjeta formulario">
         <p class="etiqueta">Copia de seguridad</p>
         <button type="button" class="boton secundario" id="exportar">Descargar copia (JSON)</button>
+        <button type="button" class="boton secundario" id="importar">Cargar copia (JSON)</button>
+        <input type="file" id="archivo-copia" accept="application/json,.json" hidden>
+        <p class="nota" id="copia-ok"></p>
       </section>
     </section>
 
@@ -97,17 +100,19 @@
     </button>
   </nav>
 
-  <dialog class="hoja" id="hoja">
+<dialog class="hoja" id="hoja">
     <form id="form-gasto">
-      <h2>Nuevo gasto</h2>
+      <h2 id="titulo-hoja">Nuevo gasto</h2>
       <input id="entrada" type="text" placeholder="almuerzo 18000" autocomplete="off" enterkeyhint="done">
       <p class="etiqueta" id="previa">Escribe qué fue y cuánto costó</p>
-      <select id="categoria"></select>
+      <div class="fila-campos">
+        <select id="categoria"></select>
+        <input id="fecha-gasto" type="date">
+      </div>
       <div class="acciones">
         <button type="button" class="boton secundario" id="cancelar">Cancelar</button>
         <button type="submit" class="boton">Guardar</button>
       </div>
     </form>
   </dialog>
-</body>
 </html>
